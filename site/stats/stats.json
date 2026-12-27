@@ -1,0 +1,276 @@
+{
+  "week": "2026-W52",
+  "generated_at": "2026-12-27T08:14:51Z",
+  "pipeline_start": "2026-12-20T00:16:46Z",
+  "observational_note": "days_open and repost_count_90d reflect public ATS snapshot observations only, not employer hiring intent.",
+  "headline": {
+    "active_roles": 13792,
+    "employers": 171,
+    "fresh_pct": 6.4,
+    "evergreen_pct": 45.4,
+    "repost_pct": 1.6,
+    "pay_pct": 55.0
+  },
+  "longevity": {
+    "other": {
+      "brand_new_7d": 471,
+      "active_8_30d": 2610,
+      "extended_31_60d": 1576,
+      "evergreen_or_reposted": 3810
+    },
+    "infra-devops": {
+      "brand_new_7d": 70,
+      "active_8_30d": 227,
+      "extended_31_60d": 212,
+      "evergreen_or_reposted": 516
+    },
+    "fullstack": {
+      "brand_new_7d": 31,
+      "active_8_30d": 234,
+      "extended_31_60d": 53,
+      "evergreen_or_reposted": 164
+    },
+    "ai-ml": {
+      "brand_new_7d": 66,
+      "active_8_30d": 301,
+      "extended_31_60d": 201,
+      "evergreen_or_reposted": 706
+    },
+    "security": {
+      "brand_new_7d": 91,
+      "active_8_30d": 194,
+      "extended_31_60d": 124,
+      "evergreen_or_reposted": 311
+    },
+    "data": {
+      "brand_new_7d": 78,
+      "active_8_30d": 190,
+      "extended_31_60d": 138,
+      "evergreen_or_reposted": 338
+    },
+    "backend": {
+      "brand_new_7d": 50,
+      "active_8_30d": 177,
+      "extended_31_60d": 84,
+      "evergreen_or_reposted": 290
+    },
+    "mobile": {
+      "brand_new_7d": 21,
+      "active_8_30d": 272,
+      "extended_31_60d": 16,
+      "evergreen_or_reposted": 68
+    },
+    "frontend": {
+      "brand_new_7d": 11,
+      "active_8_30d": 16,
+      "extended_31_60d": 22,
+      "evergreen_or_reposted": 53
+    }
+  },
+  "lifespan": {
+    "seniority": [
+      {
+        "group": "director",
+        "n": 24,
+        "p25": null,
+        "median": null,
+        "p75": null
+      },
+      {
+        "group": "intern",
+        "n": 25,
+        "p25": null,
+        "median": null,
+        "p75": null
+      },
+      {
+        "group": "junior",
+        "n": 14,
+        "p25": null,
+        "median": null,
+        "p75": null
+      },
+      {
+        "group": "manager",
+        "n": 195,
+        "p25": 8.3,
+        "median": 9.4,
+        "p75": 67.5
+      },
+      {
+        "group": "mid",
+        "n": 23,
+        "p25": null,
+        "median": null,
+        "p75": null
+      },
+      {
+        "group": "new_grad",
+        "n": 1,
+        "p25": null,
+        "median": null,
+        "p75": null
+      },
+      {
+        "group": "principal",
+        "n": 37,
+        "p25": 8.3,
+        "median": 19.0,
+        "p75": 57.2
+      },
+      {
+        "group": "senior",
+        "n": 462,
+        "p25": 8.2,
+        "median": 8.7,
+        "p75": 46.2
+      },
+      {
+        "group": "staff",
+        "n": 109,
+        "p25": 8.3,
+        "median": 21.5,
+        "p75": 78.6
+      }
+    ],
+    "category": [
+      {
+        "group": "ai-ml",
+        "n": 135,
+        "p25": 8.4,
+        "median": 9.5,
+        "p75": 9.8
+      },
+      {
+        "group": "backend",
+        "n": 42,
+        "p25": 8.3,
+        "median": 9.2,
+        "p75": 62.2
+      },
+      {
+        "group": "data",
+        "n": 179,
+        "p25": 8.1,
+        "median": 8.3,
+        "p75": 9.8
+      },
+      {
+        "group": "frontend",
+        "n": 17,
+        "p25": null,
+        "median": null,
+        "p75": null
+      },
+      {
+        "group": "fullstack",
+        "n": 104,
+        "p25": 8.6,
+        "median": 9.4,
+        "p75": 9.4
+      },
+      {
+        "group": "infra-devops",
+        "n": 114,
+        "p25": 8.4,
+        "median": 8.7,
+        "p75": 43.6
+      },
+      {
+        "group": "mobile",
+        "n": 8,
+        "p25": null,
+        "median": null,
+        "p75": null
+      },
+      {
+        "group": "other",
+        "n": 714,
+        "p25": 8.3,
+        "median": 9.6,
+        "p75": 64.4
+      },
+      {
+        "group": "security",
+        "n": 86,
+        "p25": 8.0,
+        "median": 8.3,
+        "p75": 9.2
+      }
+    ]
+  },
+  "agent_race": {
+    "points": [
+      {
+        "week": "2026-W51",
+        "date": "2026-12-20",
+        "orgs": 69,
+        "roles": 7398,
+        "claude-code": 49.28,
+        "claude-code_roles": 2.14,
+        "cursor": 49.28,
+        "cursor_roles": 1.47,
+        "github-copilot": 20.29,
+        "github-copilot_roles": 0.85,
+        "codex": 7.25,
+        "codex_roles": 0.58,
+        "mcp": 73.91,
+        "mcp_roles": 3.72
+      },
+      {
+        "week": "2026-W52",
+        "date": "2026-12-27",
+        "orgs": 171,
+        "roles": 13792,
+        "claude-code": 51.46,
+        "claude-code_roles": 2.79,
+        "cursor": 48.54,
+        "cursor_roles": 2.45,
+        "github-copilot": 18.13,
+        "github-copilot_roles": 0.77,
+        "codex": 6.43,
+        "codex_roles": 0.46,
+        "mcp": 69.01,
+        "mcp_roles": 3.94
+      }
+    ]
+  },
+  "transparency": [
+    {
+      "ats": "ashby",
+      "n": 2250,
+      "comp_ats": 74.9,
+      "comp_description": 11.7,
+      "comp_none": 13.4,
+      "visa_sponsors": 1.9,
+      "visa_excluded": 4.5,
+      "visa_silent": 93.6
+    },
+    {
+      "ats": "greenhouse",
+      "n": 4274,
+      "comp_ats": 74.0,
+      "comp_description": 15.8,
+      "comp_none": 10.2,
+      "visa_sponsors": 0.0,
+      "visa_excluded": 4.4,
+      "visa_silent": 95.6
+    },
+    {
+      "ats": "lever",
+      "n": 565,
+      "comp_ats": 29.0,
+      "comp_description": 27.8,
+      "comp_none": 43.2,
+      "visa_sponsors": 0.0,
+      "visa_excluded": 0.0,
+      "visa_silent": 100.0
+    }
+  ],
+  "velocity": {
+    "panel": 0,
+    "rows": [],
+    "note": "The 30-day panel forms once observation has run 30 days (from 2027-01-19)."
+  },
+  "og_png": true
+}
