@@ -244,6 +244,7 @@ def page(title: str, description: str, path: str, body: str, ld: list[dict] = ()
   <meta property="og:url" content="{canonical}">
   <meta name="twitter:card" content="summary">
   <script src="/assets/theme.js"></script>
+  <script src="/assets/analytics.js"></script>
   <link rel="stylesheet" href="/assets/styles.css">
   {"".join(_ld(x) for x in ld)}
 </head>

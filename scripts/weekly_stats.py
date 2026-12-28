@@ -545,6 +545,7 @@ def page(week: str, generated: str, hl: dict, stats: dict, og_png: str) -> str:
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="{SITE}/og/{esc(og_png)}">
   <script src="../assets/theme.js"></script>
+  <script src="../assets/analytics.js"></script>
   <link rel="stylesheet" href="../assets/styles.css">
   <style>
     .stats-page main {{ max-width: 900px; }}
