@@ -1,8 +1,8 @@
 # Running jobsboard.dev for (almost) $0
 
-All data, both scrapers' results, the history and the website live on free GitHub features of this
+All data, the scraper, the history and the website live on free GitHub features of this
 **public** repository, plus Cloudflare's free plan in front of the site. The one part that can cost money
-is the Railway service (the live API plus the second scraper, set up like rtx-tracker); see "Railway" below.
+is the Railway service (an optional live search API); see "Railway" below.
 Without Railway the board still works fully: GitHub collects, stores and publishes on its own. Limits below
 were read from GitHub's docs on 2026-12-20; re-check them if GitHub changes its plans.
 
@@ -10,13 +10,13 @@ were read from GitHub's docs on 2026-12-20; re-check them if GitHub changes its 
 
 | What | Where | Size today | Free limit |
 |---|---|---|---|
-| GitHub scraper (hourly at :17, tier-sharded, ≤15 min each) | GitHub Actions, `ubuntu-slim` runner | ≤6 h/day | standard runners are "free and unlimited on public repositories" ([docs](https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/choose-the-runner-for-a-job)) |
+| Scraper (every 8 hours, every board) | GitHub Actions, `ubuntu-latest` runner | 3 runs/day | standard runners are "free and unlimited on public repositories" ([docs](https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/choose-the-runner-for-a-job)) |
 | Main database (open jobs + jobs closed in the last 30 days) | release `data`, asset `main-<stamp>.db.xz` | 12 MB packed (205 MB unpacked) | each file under 2 GiB, "no limit on the total size of a release, nor bandwidth usage", 1000 assets per release ([docs](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)) |
 | Archive (jobs closed more than 30 days ago, old logs) | release `data`, asset `archive-<stamp>.db.xz` | empty until January 2027 | same |
 | Backups | the last 8 main and 4 archive copies in the same release | ~100 MB | same |
-| Run history (one row per run from either scraper) | `data/history/YYYY-MM-DD.csv`, committed to the repo | ~1 KB/day | repository recommended under 1 GB |
+| Run history (one row per run) | `data/history/YYYY-MM-DD.csv`, committed to the repo | ~1 KB/day | repository recommended under 1 GB |
 | Website and the saved snapshot (`data/jobs.json`, 6 MB) | GitHub Pages behind Cloudflare | ~7 MB | site under 1 GB, soft 100 GB/month bandwidth ([docs](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)) |
-| Live API + Railway scraper (00/06/12/18 UTC) | Railway service `api` (`Dockerfile.api`) | one small container | **not free**: billed by Railway's plan and usage |
+| Live API (optional) | Railway service `api` (`Dockerfile.api`) | one small container | **not free**: billed by Railway's plan and usage |
 
 The board asks the live API first and falls back to the snapshot, which it filters in the browser
 (`web/assets/js/static-source.js`) with the same filters and facets. Unset the `JOBBOARD_API_BASE`
@@ -43,9 +43,8 @@ repository variable and the board runs on the snapshot alone, with no server at 
    listed at $0.002/min) and storage has small allowances.
 2. **Use standard runners only** (`ubuntu-slim`, `ubuntu-latest`). Larger runners are billed even for
    public repositories.
-3. **Stay inside 15 minutes per run.** `ubuntu-slim` jobs stop at 15 minutes. `INGEST_BUDGET_SECONDS`
-   (360 s, or 180 s on the nightly expiry run) stops starting new boards in time; skipped boards come first
-   on the next run.
+3. **Keep runs well under GitHub's 6-hour job limit.** The collector stops starting new boards after 2 hours
+   (`INGEST_BUDGET_SECONDS`) and the job is cut off at 3; skipped boards come first on the next run.
 4. **Never commit databases or exports to git.** Every commit would keep a full copy in the history forever,
    and the repository should stay under 1 GB. Data goes to the release; `data/` and `public/` are ignored.
 5. **Keep the published site small.** The snapshot is ~6 MB for 17,000 jobs; Pages allows 1 GB.
@@ -57,14 +56,12 @@ repository variable and the board runs on the snapshot alone, with no server at 
 
 ## Railway: the only paid part, kept small
 
-- **One service, no database server.** The `api` service runs the API and the Railway scraper loop in
-  one container (as rtx-tracker does). The API reads a local SQLite copy of the newest stored database,
+- **One service, no database server.** The `api` service runs the API and a loop that keeps its data current. The API reads a local SQLite copy of the newest stored database,
   refreshed from the release every 10 minutes, so it needs no Postgres.
 - **The Railway Postgres database is unused** since this change. Removing it is the biggest saving; the
   data is safe in the release. (Not removed automatically: deleting it is the owner's call.)
-- **Bounded work.** Four collections a day with the same 6-minute ingest budget; between runs the
-  container only answers API requests.
-- **Watch the bill** in Railway's usage page; if it ever matters more than the extra scraper and the live
+- **It does not collect.** GitHub Actions does all of that.
+- **Watch the bill** in Railway's usage page; if it ever matters more than the live
   API, unset `JOBBOARD_API_BASE` and stop the service. Nothing else depends on it.
 
 ## Things to watch

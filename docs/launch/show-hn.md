@@ -8,7 +8,7 @@ Fill every `<…>` on launch day from live data, for example `curl -s https://jo
 
 - [ ] Cloudflare Worker deployed: `curl -sL jobsboard.dev/ai` prints a table and `claude mcp add …` lists 6 tools
       (MANUAL_STEPS section 3). Until then, only the static links work: do not launch on the MCP angle without it.
-- [ ] The hourly collection has stored successfully for at least 24 hours (Actions → "Hourly ingest" green).
+- [ ] The 8-hourly collection has stored successfully for at least 24 hours (Actions → "Collect jobs" green).
 - [ ] `/stats` shows the current week; the AI-tool chart is non-zero (it needs the 1.3 enrichment backfill).
 - [ ] The top 20 apply links on the homepage open the employer's page.
 - [ ] `cf-cache-status: HIT` on `/`, `/stats/`, `/v1/jobs.json`, `/v1/ai.md` (Cloudflare cache rules).
@@ -20,7 +20,7 @@ Fill every `<…>` on launch day from live data, for example `curl -s https://jo
 3. Show HN: We benchmarked AI agent token costs across job boards and built an open $0 alternative
    (only after the comparative benchmark has been run and published; see benchmark/README.md)
 4. Show HN: Live repost and link-decay tracker for <N> direct-ATS tech jobs (open JSON/MCP/curl)
-5. Show HN: Serving <N> hourly direct-ATS tech jobs over MCP, WebMCP, and curl for $0/month
+5. Show HN: Serving <N> direct-ATS tech jobs over MCP, WebMCP, and curl for $0/month
 
 Plain titles only: no exclamation marks, no superlatives you cannot back up ("first" in #2 needs to be true on
 the day; drop the word if unsure).
@@ -32,7 +32,7 @@ the day; drop the word if unsure).
 > reposted again and again.
 >
 > What it is:
-> - Tech jobs from <N> employers' own public ATS boards (Greenhouse, Lever, Ashby and Workday), polled hourly by
+> - Tech jobs from <N> employers' own public ATS boards (Greenhouse, Lever, Ashby and Workday), polled every 8 hours by
 >   GitHub Actions, classified by a deterministic classifier. No LLM calls anywhere in the pipeline.
 > - Every Apply link is the employer's own ATS page: no redirect funnels, no tracking parameters, no auto-apply.
 > - Observational history: first seen, days open, closures confirmed on two consecutive polls, and 90-day reposts,

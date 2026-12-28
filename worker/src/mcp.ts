@@ -12,7 +12,7 @@ export const LATEST = PROTOCOL_VERSIONS[0];
 export const SERVER_INFO = { name: "dev.jobsboard/jobs", title: "jobsboard.dev", version: "1.0.0" };
 export const TOOLS_TTL_MS = 3_600_000;
 const MAX_BODY = 64 * 1024;
-const INSTRUCTIONS = "Live technology jobs from employers' own public ATS boards, refreshed hourly. Use " +
+const INSTRUCTIONS = "Live technology jobs from employers' own public ATS boards, refreshed every 8 hours. Use " +
   "list_fresh_jobs for new openings, search_jobs to filter, get_job for one role's description and apply URL, " +
   "get_company_ghost_stats for an employer's observed posting patterns. Apply links go straight to the employer. " +
   "Days open and repost counts are observations of public snapshots, not statements about employer intent.";

@@ -513,7 +513,7 @@ def build(out: Path, recs: list[dict], rows: dict[str, dict], descriptions: dict
         "/jobs/",
         f'{_crumb_nav([("Jobs", "/jobs/")])}\n      <h1>Tech jobs by employer</h1>\n'
         f'      <p class="seo-intro">{len(recs):,} open technology roles at {len(order):,} employers, read from '
-        f"each employer's own public job board and refreshed hourly.</p>\n"
+        f"each employer's own public job board and refreshed every 8 hours.</p>\n"
         f'      <ul class="seo-list seo-cols">\n{rows_html}\n      </ul>',
         [breadcrumbs([("Jobs", "/jobs/")])]))
 
@@ -524,7 +524,7 @@ def build(out: Path, recs: list[dict], rows: dict[str, dict], descriptions: dict
             continue
         companies = len({company_key(r) for r in items})
         intro = (f"{len(items):,} open {esc(phrase)} at {companies:,} employer{'s' if companies != 1 else ''}, read "
-                 "from employers' own public job boards and refreshed hourly. Apply links go straight to the "
+                 "from employers' own public job boards and refreshed every 8 hours. Apply links go straight to the "
                  "employer.")
         path = f"/roles/{slug}/"
         write(path, landing(path, h1, intro, items, [("Browse", "/roles/"), (h1, path)]))

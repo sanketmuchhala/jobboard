@@ -10,7 +10,7 @@ and HN does too.
 | Day | What |
 |---|---|
 | 1–3 | Submit the slow queues: Official MCP Registry, Glama claim, Claude directory, ChatGPT, MCP Market, GitHub MCP email ([registry-submissions.md](registry-submissions.md)). Set repo topics: `mcp`, `mcp-server`, `agent-skills`, `gemini-cli-extension`, `claude-code`, `webmcp`, `open-data`, `job-board`, `greenhouse`, `ashby`, `lever`. |
-| 4–14 | Let hourly collection run; watch `/stats` fill (lifespans need closed postings past the first week; velocity needs 30 days). Run the comparative benchmark if you decide to (MANUAL_STEPS 7). Record a 15-second terminal GIF: `curl -sL jobsboard.dev/ai`, then `claude mcp add …`, then the scout skill. |
+| 4–14 | Let collection run; watch `/stats` fill (lifespans need closed postings past the first week; velocity needs 30 days). Run the comparative benchmark if you decide to (MANUAL_STEPS 7). Record a 15-second terminal GIF: `curl -sL jobsboard.dev/ai`, then `claude mcp add …`, then the scout skill. |
 | 15 | Awesome-list and skill-list PRs (after the Glama listing and the footer link are live). |
 | 16 | Pre-launch check (show-hn.md blockers). Pitch Console.dev and Changelog News. |
 | 17 (Tue) | Show HN + X thread at the same time. Stay 4–6 hours replying. |
@@ -35,7 +35,7 @@ and HN does too.
 
 ## X thread (6 posts)
 
-1. I built a tech job board for humans *and* AI agents: <N> roles from <N> employers' own ATS boards, hourly, no
+1. I built a tech job board for humans *and* AI agents: <N> roles from <N> employers' own ATS boards, every 8 hours, no
    login wall, every link goes to the employer. Try: `curl -sL jobsboard.dev/ai` [terminal GIF]
 2. How many tokens does an agent burn to read 10 job listings? Our own Markdown feed: <tokens>/job. [benchmark
    chart; only with the published comparative run]

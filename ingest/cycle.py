@@ -1,6 +1,6 @@
-"""One full collection cycle against the GitHub store. GitHub Actions and Railway both run exactly this.
+"""One full collection cycle against the GitHub store. Run by .github/workflows/collect-jobs.yml.
 
-    uv run python -m ingest.cycle --source github [--refresh] [--workdir data]
+    uv run python -m ingest.cycle --source github --all-boards [--refresh] [--workdir data]
 
 1. download the newest main and archive databases from the "data" release and unpack them
 2. collect (ingest, classify, enrich, optional expiry) into the local main copy
@@ -104,8 +104,7 @@ def run_cycle(gh: GitHubStore, workdir: Path, source: str, refresh: bool = False
         client = client or PoliteClient()
         try:
             if companies is None:
-                # Hourly runs fetch tier A plus that hour's quarter of tier B (ingest.roster.due);
-                # all_boards (Railway, every 6 h) fetches every board.
+                # The scheduled run passes all_boards. Without it: tier A plus one quarter of tier B.
                 companies = roster.due(load_companies(), None if all_boards else now().hour)
             report = collect(db, client, companies, refresh, budget)
         finally:
@@ -150,7 +149,7 @@ def run_cycle(gh: GitHubStore, workdir: Path, source: str, refresh: bool = False
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="ingest.cycle")
-    ap.add_argument("--source", required=True, help="github or railway (recorded in the run history)")
+    ap.add_argument("--source", required=True, help="recorded in the run history, e.g. github")
     ap.add_argument("--workdir", type=Path, default=Path("data"))
     ap.add_argument("--refresh", action="store_true", help="also run the expiry check")
     ap.add_argument("--all-boards", action="store_true", help="fetch every board, not just this hour's shard")

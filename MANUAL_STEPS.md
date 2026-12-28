@@ -116,5 +116,5 @@ run, decide (it sends logged-out requests to other companies' sites; robots.txt 
 - Show HN titles, first comment, blockers and rules: [docs/launch/show-hn.md](docs/launch/show-hn.md).
 - 30-day calendar, subreddit rules, X thread, carousel, pitches, weekly captions:
   [docs/launch/social-and-outreach.md](docs/launch/social-and-outreach.md).
-- Railway: nothing to do; it redeploys from `main`. The hourly GitHub ingest and the Sunday "Weekly receipts"
+- The 8-hourly "Collect jobs" run and the Sunday "Weekly receipts"
   workflow run on their own.

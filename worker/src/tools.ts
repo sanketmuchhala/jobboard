@@ -1,4 +1,4 @@
-// The six read-only MCP tools. All data comes from the static files ingest/artifacts.py writes hourly; nothing
+// The six read-only MCP tools. All data comes from the static files ingest/artifacts.py writes after each collection; nothing
 // here calls an employer, an ATS, or any third party.
 import { z } from "zod";
 import type { LoadOptions } from "./cache";
@@ -147,7 +147,7 @@ export const TOOLS: ToolDef[] = [
     name: "search_jobs",
     title: "Search live tech jobs",
     description: "Search active technology roles from employers' own public ATS boards (Greenhouse, Lever, Ashby, " +
-      "Workday and more), refreshed hourly. Filter by keywords, category, work model, seniority, visa sponsorship, " +
+      "Workday and more), refreshed every 8 hours. Filter by keywords, category, work model, seniority, visa sponsorship, " +
       "minimum USD salary and a stack tag; page with cursor. Returns summaries with direct employer apply URLs. " +
       "Use list_fresh_jobs for only-new roles, get_job for one role's full description.",
     input: searchJobsInput,

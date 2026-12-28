@@ -106,7 +106,7 @@ export const TOOLS = [
   {
     name: "jobsboard_search_live",
     description: "Search the live technology jobs shown on jobsboard.dev (employers' own ATS boards, updated " +
-      "hourly). Filter by keywords, category, work model and visa sponsorship. Returns up to 10 roles with " +
+      "every 8 hours). Filter by keywords, category, work model and visa sponsorship. Returns up to 10 roles with " +
       "direct employer apply URLs, freshest first, in under 1,500 characters.",
     inputSchema: {
       type: "object",

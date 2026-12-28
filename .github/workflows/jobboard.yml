@@ -1,5 +1,5 @@
 name: Deploy jobboard
-# The only Pages publisher. Runs on site changes, by hand, and when either scraper (GitHub or Railway)
+# The only Pages publisher. Runs on site changes, by hand, and when "Collect jobs"
 # has stored new data (ingest/cycle.py dispatches it). Reads the newest stored database from the "data"
 # release and exports the snapshot; it never contacts employers and never writes data.
 on:

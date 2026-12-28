@@ -1,6 +1,6 @@
-# Railway service: the read-only API plus the Railway scraper loop in one container, like rtx-tracker.
+# Railway service: the read-only API plus a loop that keeps its data current.
 # The API reads a local SQLite copy of the newest stored database (data/serve.db); the loop keeps that
-# copy current and runs Railway's collections (ingest/railway_loop.py). No database server is needed.
+# copy current (ingest/railway_loop.py). It does not collect; GitHub Actions does. No database server is needed.
 FROM python:3.12-slim
 COPY --from=ghcr.io/astral-sh/uv:0.5 /uv /usr/local/bin/uv
 WORKDIR /app

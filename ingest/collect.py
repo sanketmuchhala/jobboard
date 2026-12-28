@@ -15,6 +15,7 @@ from refresh.expiry import refresh
 
 log = logging.getLogger("collect")
 POST_FETCH_ROWS = 6000
+RUN_EVERY_HOURS = 8  # the schedule in .github/workflows/collect-jobs.yml
 
 
 def collect(db, client, companies, check_expiry=False, budget_seconds=None):
@@ -43,11 +44,12 @@ def collect(db, client, companies, check_expiry=False, budget_seconds=None):
             if check_expiry:
                 refresh(db, client, limit=800)
             if any(c.ats == hn.ATS for c in companies):
-                # External HN links: one of 24 hourly buckets per run, at most 1 request/s per host.
+                # External HN links: the buckets due since the last run (each once a day), at most 1 request/s per host.
                 now = datetime.now(UTC)
                 slow = PoliteClient(min_interval=1.0)
                 try:
-                    hn.check_due(db, slow, now.hour, now.replace(microsecond=0).isoformat().replace("+00:00", "Z"))
+                    hn.check_due(db, slow, now.hour, now.replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+                                 hours=RUN_EVERY_HOURS)
                 finally:
                     slow.close()
         state.completed(db, report)

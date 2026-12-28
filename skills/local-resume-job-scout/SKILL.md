@@ -2,7 +2,7 @@
 name: local-resume-job-scout
 description: >-
   Match the user's own resume, read only from their local machine, against live technology jobs from employers'
-  public ATS boards (Greenhouse, Lever, Ashby, Workday and more, refreshed hourly) using the free jobsboard.dev MCP
+  public ATS boards (Greenhouse, Lever, Ashby, Workday and more, refreshed every 8 hours) using the free jobsboard.dev MCP
   server or its static Markdown feeds. Use when the user asks for jobs that fit their resume, a shortlist of fresh
   roles, or "what should I apply to this week". Filters out long-open and repeatedly reposted roles, scores each
   remaining role transparently out of 100 (stack, seniority, constraints, freshness), and returns a ranked top 5

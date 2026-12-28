@@ -36,7 +36,7 @@ parallel.
 | `scripts/normalize.py`, `ledger.py`, `ingest.py` | `ingest/lineage.py` (lineage id, SimHash, repost, staleness), migration `0007_lineage.sql`, `scripts/ingest.py` wraps `ingest.run` | |
 | `state/ledger.parquet` | **SQLite in the release stays the ledger** (see differences); Parquet is the weekly open export | |
 | `scripts/build_artifacts.py` | `ingest/artifacts.py` + `scripts/build_artifacts.py`, run inside `ingest.export` so every deploy ships `/v1/*`, feeds, badges | written to `public/` |
-| Hourly ingest workflow | `collect-jobs.yml` moves to hourly (`17 * * * *`) with tier A every hour and tier B on `utc_hour % 4` | Railway keeps its 4 slots |
+| Hourly ingest workflow | `collect-jobs.yml` moves to hourly (`17 * * * *`) with tier A every hour and tier B on `utc_hour % 4` | Replaced on 2026-12-27: one full run every 8 hours, on GitHub only |
 | `pr-company-check.yml`, `ci.yml` | `.github/workflows/` | |
 | Manifests, LICENSE, AGENTS.md, CLAUDE.md, server.json, glama.json, gemini-extension.json, `.claude-plugin/` | repo root; web copies built by `ingest/manifests.py` | |
 | Worker (MCP + curl) | `worker/` (TypeScript, Vitest) | deployed by the owner (`MANUAL_STEPS.md`) |

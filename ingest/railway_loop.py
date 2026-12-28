@@ -4,10 +4,8 @@
 
 - keeps the database the API reads (SERVE_DB, default data/serve.db) at the newest stored copy: on start
   and whenever the "data" release has a newer main database (checked every REFRESH_SECONDS)
-- runs a collection cycle (ingest/cycle.py, source "railway") at COLLECT_HOURS_UTC, minute COLLECT_MINUTE
-  or later, once per slot. GitHub Actions collects at 03/09/15/21 UTC; Railway's default 00/06/12/18 sits
-  in between, so data is refreshed every 3 hours from two different networks.
-- needs JOBBOARD_GITHUB_TOKEN to store results; without it, it only serves (and says so in the log).
+- does not collect: GitHub Actions does all of that (.github/workflows/collect-jobs.yml). Setting
+  COLLECT_HOURS_UTC (and JOBBOARD_GITHUB_TOKEN, to store results) turns collection back on here.
 
 The served file is replaced atomically (os.replace), so API requests see either the old or the new copy.
 """
@@ -94,7 +92,7 @@ def main() -> int:
     url = os.environ.get("DATABASE_URL", "sqlite:///data/serve.db")
     serve = Path(os.environ.get("SERVE_DB") or url.removeprefix("sqlite:///"))
     loop = Loop(GitHubStore(), Path(os.environ.get("WORKDIR", "data")), serve,
-                _env_hours(os.environ.get("COLLECT_HOURS_UTC", "0,6,12,18")),
+                _env_hours(os.environ.get("COLLECT_HOURS_UTC", "")),
                 int(os.environ.get("COLLECT_MINUTE", "23")), int(os.environ.get("REFRESH_SECONDS", "600")),
                 float(os.environ.get("INGEST_BUDGET_SECONDS") or 0) or None)
     log.info("railway loop: collections at %s UTC, token %s", sorted(loop.hours),

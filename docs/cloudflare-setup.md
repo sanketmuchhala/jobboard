@@ -29,7 +29,7 @@ Then:
 | Serve stale content while revalidating | **On** |
 | Cache key: ignore query string | **Off** (the board's filters live in the URL fragment and query) |
 
-Data changes at most hourly, so a 15-minute edge copy is never more than 15 minutes behind Pages.
+Data changes every 8 hours, so a 15-minute edge copy is never more than 15 minutes behind Pages.
 
 ## 2. Rate Limiting Rule #1 (the one rule the Free plan includes)
 

@@ -146,7 +146,7 @@ Sitemap: {SITE}/sitemap.xml
 LLMS = f"""# jobsboard.dev
 
 > Live technology jobs read from employers' own public ATS boards (Greenhouse, Lever, Ashby, Workday and
-> more), refreshed hourly. Every apply link goes straight to the employer. No logins, no auto-apply.
+> more), refreshed every 8 hours. Every apply link goes straight to the employer. No logins, no auto-apply.
 
 Days open and repost counts are observations of public ATS snapshots, not statements about employer intent.
 

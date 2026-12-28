@@ -52,7 +52,7 @@ class IngestReport:
 
 # A board that suddenly returns nothing, or a small fraction of what it had, is more likely an employer-side
 # hiccup than a mass takedown. New jobs are still stored, but nothing on that board is closed this run.
-# If the board looks the same on CONFIRM_RUNS consecutive runs (18 h at the 6-hourly cadence), the drop is
+# If the board looks the same on CONFIRM_RUNS consecutive runs (a day at the 8-hourly cadence), the drop is
 # taken as real and its missing jobs close normally. The nightly expiry check still expires 404/410 links.
 SUSPECT_MIN_ACTIVE = 20
 SUSPECT_RATIO = 0.2

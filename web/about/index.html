@@ -32,7 +32,7 @@
 
         <h2>Our User-Agent</h2>
         <pre><code>JobsBoardDev/1.0 (+https://jobsboard.dev/about; open-ats-index)</code></pre>
-        <p>Requests come from GitHub Actions and from one small Railway worker, both running the same open-source
+        <p>Requests come from GitHub Actions, running this open-source
           code: <a href="https://github.com/sanketmuchhala/jobboard">github.com/sanketmuchhala/jobboard</a>.</p>
 
         <h2>How it polls</h2>
@@ -45,7 +45,7 @@
             from the last response, so an unchanged board answers <code>304</code> with no body.</li>
           <li><strong>Backs off.</strong> <code>429</code> and <code>5xx</code> are retried at most 3 times with
             exponential backoff (1, 2, 4 s) or your <code>Retry-After</code>, capped at 60 s.</li>
-          <li><strong>Schedule.</strong> Most boards are read every 4 hours; a smaller set hourly.</li>
+          <li><strong>Schedule.</strong> Every board is read once every 8 hours.</li>
           <li><strong>Anonymous and plain.</strong> No logins, no cookies kept between requests, no proxies, no
             headless browsers, no CAPTCHA solving. We never apply to jobs or collect candidate data.</li>
         </ul>

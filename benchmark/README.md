@@ -49,7 +49,7 @@ A source that returns 100 jobs in one payload still pays for the whole payload; 
 | `jobo_mcp` | jobs-mcp.jobo.world/mcp | Remote MCP: `tools/list` is public, but `tools/call search_jobs` answers `http_401` logged out (measured 2026-12-21, q01: 71 bytes, 0 jobs). Recorded, not attempted. |
 | `stablejobs` | stablejobs.dev/api/coresignal/job-search | Pay-per-call API (POST; GET answers 405): `http_402` without payment (measured 2026-12-21, q01: 0 bytes, 0 jobs). Recorded, not paid. |
 | `jobsboard_mcp` | jobsboard.dev/mcp | `tools/call search_jobs` with the query, limit 10. |
-| `jobsboard_markdown` | jobsboard.dev/v1/ai.md | Static hourly Markdown feed; the query is not used. |
+| `jobsboard_markdown` | jobsboard.dev/v1/ai.md | Static Markdown feed; the query is not used. |
 
 ## Reproduce
 

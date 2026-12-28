@@ -5,7 +5,7 @@ Columns (in this order):
   company_name   display name
   ats_provider   one of PROVIDERS
   board_token    the board's name on that ATS; Workday: "{tenant}/{wdN}/{site}"
-  tier           A (polled every run) or B (polled on its shard: hourly runs cover B every 4 hours)
+  tier           A or B: fetch order when time runs short (A first); full runs fetch both
   sector         one of SECTORS
   careers_url    the public board page (derived from provider + token when left empty)
   notes          free text (provenance, verification date)

@@ -283,3 +283,24 @@ def test_hn_liveness_buckets_and_verdicts():
 
 def test_is_direct_still_rejects_aggregators_for_hn():
     assert not is_direct("https://www.linkedin.com/jobs/view/1")
+
+
+def test_hn_links_are_each_checked_once_a_day_at_the_8_hour_schedule(monkeypatch):
+    from ingest.collect import RUN_EVERY_HOURS
+
+    urls = [f"https://example{i}.com/jobs/{i}" for i in range(200)]
+
+    class Rows:
+        def query(self, *_):
+            return list(enumerate(urls))
+
+        def execute(self, *_):
+            pass
+
+        commit = execute
+
+    checked = []
+    monkeypatch.setattr(hn, "check_liveness", lambda _client, url: checked.append(url) or "alive")
+    for hour in (1, 9, 17):
+        hn.check_due(Rows(), None, hour, "2027-01-01T00:00:00Z", hours=RUN_EVERY_HOURS)
+    assert sorted(checked) == sorted(urls)

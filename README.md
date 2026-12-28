@@ -3,7 +3,7 @@
 # jobsboard.dev
 
 **Live tech jobs straight from employers' own ATS boards: for humans, `curl`, and AI agents.**
-Hourly. Free. Every Apply link goes to the employer, never an aggregator.
+Every 8 hours. Free. Every Apply link goes to the employer, never an aggregator.
 
 [![Live roles](https://jobsboard.dev/badges/live-roles.svg)](https://jobsboard.dev/)
 [![90-day repost rate](https://jobsboard.dev/badges/repost-rate.svg)](https://jobsboard.dev/stats/)
@@ -16,7 +16,7 @@ Hourly. Free. Every Apply link goes to the employer, never an aggregator.
 
 </div>
 
-800 company boards (Greenhouse, Lever, Ashby, Workday) are read through their public APIs every hour, filtered to
+800 company boards (Greenhouse, Lever, Ashby, Workday) are read through their public APIs every 8 hours, filtered to
 computer-science roles by a deterministic classifier, and published as a static site, JSON, Markdown, Atom feeds,
 an MCP server and a weekly open-data snapshot. No sign-up, no tracking links, no paid APIs, no LLM in the pipeline.
 
@@ -140,11 +140,11 @@ location, work mode, salary and visa signals, and you can filter by any of them.
 | `api/` | read-only WSGI API: `params.py` (validation), `query.py` (search, facets), `app.py`, `server.py` |
 | `web/` | the board: `index.html`, `assets/js/` (ES modules, no build step), `config.js` (`API_BASE`), `tests/` (jsdom) |
 | `refresh/expiry.py` | nightly check: re-GET each `apply_url`; 404 or 410 marks the job expired |
-| `data/companies.csv` | the roster: 800 verified boards (383 Ashby, 330 Greenhouse, 71 Lever, 12 Workday; 160 tier A fetched hourly); `config/companies.yml` is the older format, still read when the CSV is absent |
+| `data/companies.csv` | the roster: 800 verified boards (383 Ashby, 330 Greenhouse, 71 Lever, 12 Workday; 160 tier A fetched first); `config/companies.yml` is the older format, still read when the CSV is absent |
 | `config/company_candidates.yml`, `reports/company_verification.{json,md}` | candidate list and the last live verification report |
-| `.github/workflows/collect-jobs.yml` | "Hourly ingest": GitHub scraper at :17 every hour (tier A + one tier-B shard), runs `ingest/cycle.py` |
+| `.github/workflows/collect-jobs.yml` | "Collect jobs": every board, every 8 hours, runs `ingest/cycle.py` |
 | `ingest/cycle.py`, `ingest/github_store.py` | one collection cycle against the GitHub store (release databases, history commits, Pages trigger) |
-| `ingest/railway_loop.py`, `Dockerfile.api` | Railway: the same cycle at 00/06/12/18 UTC, next to the live API |
+| `ingest/railway_loop.py`, `Dockerfile.api` | optional Railway service: the live search API (does not collect) |
 | `db/archive.py`, `db/pack.py` | move jobs closed over 30 days ago to the archive database; pack/unpack databases for the release |
 | `data/history/` | one row per collection run, committed by the scrapers |
 | `.github/workflows/jobboard.yml` | the only Pages publisher: newest stored data -> export -> deploy (after each stored run and on `web/**` changes) |
@@ -286,12 +286,10 @@ curl 'http://127.0.0.1:8000/api/jobs?salary_min=120000&currency=USD&salary_perio
 On the 15,156-row SQLite database these took 2–160 ms each, facets included; the first request
 after start also checks the schema (about 0.6 s).
 
-**Production** is set up like rtx-tracker ([docs/api-first.md](docs/api-first.md)): two scrapers, on
-GitHub Actions (hourly) and on Railway (every 6 hours, all boards), run the same collection cycle and push to this
-repository. The data lives in its `data` release as two packed SQLite files, the main database (open jobs
+**Production** runs on GitHub Actions: every 8 hours one job fetches every board and pushes to this repository. The data lives in its `data` release as two packed SQLite files, the main database (open jobs
 and anything closed in the last 30 days, ~12 MB) and the archive (everything older); each run commits a
-history row to `data/history/`. The live API runs on Railway at
-https://api-production-4b2d10a7.up.railway.app; the site falls back to the snapshot without it. Costs and
+history row to `data/history/`. A live search API on Railway
+is optional; without it the site searches the published snapshot in the browser. Costs and
 the rules that keep them near $0: [docs/costs.md](docs/costs.md).
 
 Get the current data locally:

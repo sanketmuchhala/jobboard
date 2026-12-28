@@ -26,17 +26,19 @@ def test_github_scraper_runs_the_shared_cycle():
     collect = workflow('collect-jobs.yml')
     assert set(collect['on']) == {'schedule', 'workflow_dispatch'}
     source = (WORKFLOWS / 'collect-jobs.yml').read_text()
-    assert 'python -m ingest.cycle --source github' in source
+    assert 'python -m ingest.cycle' in source and '--source github --all-boards' in source
+    assert [c['cron'] for c in collect['on']['schedule']] == ['23 1,17 * * *', '23 9 * * *']  # every 8 hours
+    assert collect['jobs']['collect']['runs-on'] == 'ubuntu-latest'  # standard runner: free on public repositories
     assert collect['concurrency']['cancel-in-progress'] == 'false'
     writers = sorted(p.name for p in WORKFLOWS.glob('*.yml') if 'ingest.cycle' in p.read_text())
     assert writers == ['collect-jobs.yml']
 
 
-def test_railway_runs_the_same_cycle():
+def test_railway_only_serves():
     docker = (ROOT / 'Dockerfile.api').read_text()
     loop = (ROOT / 'ingest/railway_loop.py').read_text()
     assert 'ingest.railway_loop' in docker and 'from ingest.cycle import run_cycle' in loop
-    assert 'run_cycle(self.gh, self.workdir, "railway"' in loop
+    assert '"COLLECT_HOURS_UTC", ""' in loop  # off by default: GitHub Actions is the only scraper
 
 
 def test_cycle_uploads_before_pruning_and_dispatches_the_publisher():

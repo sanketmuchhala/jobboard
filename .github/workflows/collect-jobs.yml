@@ -1,15 +1,12 @@
-name: Hourly ingest
-# GitHub's scraper, every hour at :17. Each run fetches the 160 tier-A boards plus that hour's quarter of
-# tier B (ingest/roster.py due()), so every board is fetched at least every 4 hours and tier A hourly.
-# Conditional GETs (ETag / Last-Modified) make unchanged boards cost a 304. Railway runs the same cycle
-# (ingest/cycle.py) at 00/06/12/18 UTC over every board, from its own network. Both read and write the same store:
-# the databases in this repository's "data" release, and one history row per run committed to
-# data/history/YYYY-MM-DD.csv. After storing, the cycle triggers "Deploy jobboard" to rebuild Pages.
-# A failed run uploads nothing. See docs/costs.md.
+name: Collect jobs
+# The only scraper. Every 8 hours it fetches every board in data/companies.csv, stores the databases in this
+# repository's "data" release, commits one history row to data/history/YYYY-MM-DD.csv, then triggers
+# "Deploy jobboard" to rebuild Pages. A failed run uploads nothing. Conditional GETs (ETag / Last-Modified) make
+# unchanged boards cost a 304. Standard runners are free for public repositories. See docs/costs.md.
 on:
   schedule:
-    - cron: '17 3 * * *'   # daily: also run expiry checks
-    - cron: '17 0-2,4-23 * * *'
+    - cron: '23 1,17 * * *'
+    - cron: '23 9 * * *'   # once a day: also run expiry checks
   workflow_dispatch:
     inputs:
       refresh:
@@ -24,8 +21,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   collect:
-    runs-on: ubuntu-slim
-    timeout-minutes: 15  # ubuntu-slim's hard limit; INGEST_BUDGET_SECONDS keeps a run inside it
+    runs-on: ubuntu-latest
+    timeout-minutes: 180  # GitHub's own limit is 6 hours per job
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -36,12 +33,9 @@ jobs:
       - name: Collect cycle (download, collect, archive, store, history, publish)
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          CHECK_EXPIRY: ${{ github.event.schedule == '17 3 * * *' || inputs.refresh == true }}
-          INGEST_BUDGET_SECONDS: "240"  # hourly runs: 4 min of fetching; boards past it go first next hour
+          CHECK_EXPIRY: ${{ github.event.schedule == '23 9 * * *' || inputs.refresh == true }}
+          INGEST_BUDGET_SECONDS: "7200"  # stop starting new boards after 2 h; skipped boards go first next run
         run: |
-          if [ "$CHECK_EXPIRY" = "true" ]; then
-            # expiry takes ~5 min; a 3-min ingest budget keeps the whole run inside 15 min (Workday waits)
-            INGEST_BUDGET_SECONDS=120 uv run python -m ingest.cycle --source github --refresh
-          else
-            uv run python -m ingest.cycle --source github
-          fi
+          ARGS="--source github --all-boards"
+          if [ "$CHECK_EXPIRY" = "true" ]; then ARGS="$ARGS --refresh"; fi
+          uv run python -m ingest.cycle $ARGS

@@ -158,12 +158,13 @@ def check_liveness(client: PoliteClient, url: str) -> str:
     return "alive"
 
 
-def check_due(db, client: PoliteClient, hour: int, now: str, limit: int = 300) -> dict[str, int]:
-    """Check the active HN jobs whose URL falls in this hour's bucket; expire only clear 'gone' links."""
+def check_due(db, client: PoliteClient, hour: int, now: str, limit: int = 300, hours: int = 1) -> dict[str, int]:
+    """Check the active HN jobs whose URL falls in the last `hours` hourly buckets; expire only clear 'gone' links."""
+    due = {(hour - h) % BUCKETS for h in range(hours)}
     counts = {"checked": 0, "expired": 0, "alive": 0, "unknown": 0}
     rows = db.query("SELECT id, apply_url FROM jobs WHERE status = 'active' AND ats = ? ORDER BY id", (ATS,))
     for jid, url in rows:
-        if bucket(url) != hour % BUCKETS:
+        if bucket(url) not in due:
             continue
         if counts["checked"] >= limit:
             break

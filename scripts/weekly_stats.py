@@ -596,8 +596,8 @@ def page(week: str, generated: str, hl: dict, stats: dict, og_png: str) -> str:
         <h2>Method</h2>
         <ul>
           <li>Source: active CS/technology roles (deterministic classifier) from Greenhouse, Lever, Ashby, Workday and
-            other public ATS APIs, collected hourly. Days open = now − the earlier of the ATS publish date and first
-            sighting.</li>
+            other public ATS APIs, collected every 8 hours. Days open = now − the earlier of the ATS publish date and
+            first sighting.</li>
           <li>Lifespans use closed postings only and exclude those first seen in the first {BURN_IN_DAYS} days of
             observation
             unless the ATS dated them (their true start is unknown: left truncation).</li>

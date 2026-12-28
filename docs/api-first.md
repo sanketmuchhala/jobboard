@@ -63,19 +63,19 @@ static feeds may be old until that later export work is configured.
 
 ## Production setup (2026-12-20)
 
-Set up like rtx-tracker: a scraper on GitHub Actions and one on Railway, both pushing to this repository.
+One scraper, on GitHub Actions, pushing to this repository. (Until 2026-12-27 a second one ran on Railway; its
+token could not write here, so none of its runs was ever stored.)
 
 | Piece | Where |
 |---|---|
 | Data | release `data`: `main-<stamp>.db.xz` (open jobs + closed in the last 30 days) and `archive-<stamp>.db.xz` |
-| GitHub scraper | `collect-jobs.yml` ("Hourly ingest"), :17 every hour: `python -m ingest.cycle --source github` |
-| Railway scraper + API | service `api` (`Dockerfile.api`): `ingest.railway_loop` runs the same cycle at 00/06/12/18 UTC and keeps the API's SQLite copy at the newest stored data; gunicorn serves https://api-production-4b2d10a7.up.railway.app |
+| GitHub scraper | `collect-jobs.yml` ("Collect jobs"), every 8 hours, every board: `python -m ingest.cycle --source github --all-boards` |
+| Live API (optional) | service `api` (`Dockerfile.api`): `ingest.railway_loop` keeps the API's SQLite copy at the newest stored data; gunicorn serves https://api-production-4b2d10a7.up.railway.app |
 | Run history | `data/history/YYYY-MM-DD.csv`, one row per run (source, outcome, boards, new/updated/closed, active) |
-| Site | `jobboard.yml` exports the newest stored data and deploys Pages; triggered by either scraper |
+| Site | `jobboard.yml` exports the newest stored data and deploys Pages; triggered by Collect jobs |
 
-If both scrapers overlap, the one that finishes second sees a newer stored copy and stores nothing
-("superseded" in the history); no write is ever lost. Railway needs `JOBBOARD_GITHUB_TOKEN` (fine-grained,
-this repository, Contents and Actions read/write) to store data; without it, it only serves the API.
+If two runs overlap, the one that finishes second sees a newer stored copy and stores nothing
+("superseded" in the history); no write is ever lost. 
 
 ## Validation
 

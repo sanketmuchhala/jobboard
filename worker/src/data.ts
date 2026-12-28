@@ -1,4 +1,4 @@
-// The static data the Worker reads (written hourly by ingest/artifacts.py) and its decoded shapes.
+// The static data the Worker reads (written after each collection by ingest/artifacts.py) and its decoded shapes.
 import { loadStaticJson, type LoadOptions } from "./cache";
 
 export const OBSERVATIONAL_NOTE =

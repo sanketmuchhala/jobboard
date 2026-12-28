@@ -220,7 +220,7 @@ def markdown(recs: list[dict], name: str, snapshot: str) -> str:
     lines = ["---", f"source: {SITE}/v1/{name}.md", f"generated_at: {snapshot}", f"total_matching: {total}",
              f"returned: {len(rows)}", f"filter: {flt}", f"mcp_endpoint: {MCP_URL}",
              f"json_endpoint: {SITE}/v1/jobs.json", f"observational_note: {OBSERVATIONAL_NOTE}", "---", "",
-             f"# {title} (direct employer ATS links, updated hourly)", "",
+             f"# {title} (direct employer ATS links, updated every 8 hours)", "",
              "| Company | Role | Location / Mode | Comp (USD) | Open | Reposts (90d) | Direct ATS Apply |",
              "| :---- | :---- | :---- | :---- | :---- | :---- | :---- |"]
     for r in rows:

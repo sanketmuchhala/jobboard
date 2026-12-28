@@ -45,7 +45,7 @@ uv run python scripts/validate_companies.py --diff-only --base origin/main      
 
 ## Data flow
 
-`ingest/cycle.py` (GitHub Actions hourly, Railway every 6 h) downloads the SQLite databases from the
+`ingest/cycle.py` (GitHub Actions, every 8 hours, every board) downloads the SQLite databases from the
 `data` release, fetches due boards, upserts, enriches, assigns lineages, closes jobs missing from two
 consecutive clean fetches, archives jobs closed over 30 days, uploads, and triggers the Pages deploy,
 which runs `ingest.export` (site + `/v1` artifacts).
