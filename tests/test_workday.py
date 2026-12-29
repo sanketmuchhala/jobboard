@@ -156,8 +156,20 @@ def test_details_go_only_to_roles_the_site_publishes():
     assert len([c for c in web.calls if c.method == "GET" and "/job/" in c.url.path]) == 2
 
 
-def test_workday_hosts_are_paced_at_two_seconds():
+def test_workday_hosts_are_paced_at_three_seconds():
     client = FakeWeb({}).client()
-    assert client._interval(HOST) == 2.0
+    assert client._interval(HOST) == 3.0
     assert client._interval("boards-api.greenhouse.io") == 0.5
     assert client._interval("myworkdayjobs.com.evil.example") == 0.5
+
+
+def test_a_refused_burst_is_waited_out_and_details_continue():
+    r, waits, refusals = routes(4), [], [429, 429]
+    path = f"{API}{postings(4)[1]['externalPath']}"
+    detail = r[path]
+    r[path] = lambda request: httpx.Response(refusals.pop()) if refusals else httpx.Response(200, json=detail)
+    client = FakeWeb(r).client()
+    client.sleep = waits.append
+    raw = workday.fetch(client, CO, now=NOW)
+    assert all(x["description"] for x in raw)
+    assert [w for w in waits if w > 3] == [15.0, 30.0]

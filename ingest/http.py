@@ -4,7 +4,8 @@
 - At most 2 requests per second per host (or slower if robots.txt sets a Crawl-delay, or HOST_MIN_INTERVAL
   sets a floor for that host even when its robots.txt cannot be read).
 - robots.txt is honoured for every URL; a disallowed URL is never requested.
-- 429 and 5xx are retried up to 3 times with exponential backoff (1, 2, 4 s) or Retry-After, capped at 60 s.
+- 429 and 5xx are retried up to 3 times with exponential backoff (1, 2, 4 s; Workday 15, 30, 60 s) or
+  Retry-After, capped at 60 s.
 - Conditional GET: with conditional=True, the request carries the If-None-Match / If-Modified-Since
   validators remembered for that URL (`validators`, loaded from and saved to the database's http_cache
   table by ingest.run), and an unchanged board answers 304 with no body.
@@ -28,8 +29,10 @@ MAX_WAIT = 60.0
 # Per-host floors (seconds between requests). Lever's robots.txt asks Crawl-delay: 1; this keeps that spacing
 # when robots.txt is unreachable or the client was built with a shorter interval.
 HOST_MIN_INTERVAL = {"api.lever.co": 1.0, "api.eu.lever.co": 1.0}
-# The same floor for every host under a domain. Workday refuses (429) detail requests at 2 per second.
-HOST_SUFFIX_MIN_INTERVAL = {".myworkdayjobs.com": 2.0}
+# The same floor for every host under a domain, and the first backoff step there (default 1 s, then doubled).
+# Workday allows a burst, then answers 429 for longer than 1 + 2 + 4 s: go slower and wait it out.
+HOST_SUFFIX_MIN_INTERVAL = {".myworkdayjobs.com": 3.0}
+HOST_SUFFIX_BACKOFF = {".myworkdayjobs.com": 15.0}
 RETRIES = 3
 
 
@@ -66,7 +69,7 @@ class PoliteClient:
     def _interval(self, host: str) -> float:
         rp = self._robots.get(host)
         delay = rp.crawl_delay(USER_AGENT) if rp else None
-        shared = max((s for suffix, s in HOST_SUFFIX_MIN_INTERVAL.items() if host.endswith(suffix)), default=0.0)
+        shared = _by_suffix(HOST_SUFFIX_MIN_INTERVAL, host, 0.0)
         return max(self.min_interval, HOST_MIN_INTERVAL.get(host, 0.0), shared, float(delay or 0))
 
     def _pace(self, host: str) -> None:
@@ -118,7 +121,8 @@ class PoliteClient:
             self._client.cookies.clear()
             if resp.status_code != 429 and resp.status_code < 500 or attempt == RETRIES:
                 return resp
-            wait = (_retry_after(resp) or 2.0 ** attempt) * (1 + self.jitter * self.rand())
+            backoff = _by_suffix(HOST_SUFFIX_BACKOFF, host, 1.0) * 2.0 ** attempt
+            wait = (_retry_after(resp) or backoff) * (1 + self.jitter * self.rand())
             log.info("%s %s -> %s, retrying in %.1fs", method, url, resp.status_code, min(wait, MAX_WAIT))
             self.sleep(min(wait, MAX_WAIT))
         raise AssertionError("unreachable")
@@ -168,6 +172,10 @@ def cache_key(url: str, params: dict | None = None) -> str:
     if not params:
         return url
     return url + "?" + "&".join(f"{k}={params[k]}" for k in sorted(params))
+
+
+def _by_suffix(table: dict[str, float], host: str, default: float) -> float:
+    return max((v for suffix, v in table.items() if host.endswith(suffix)), default=default)
 
 
 def _retry_after(resp: httpx.Response) -> float | None:
