@@ -131,6 +131,8 @@ def test_text_is_escaped_and_json_ld_cannot_close_its_script():
     assert text.count("</script>") == text.count("<script")
     assert 'href="https://a.example/?q=&quot;x"' in text
     assert all(_ld(text))
+    bare = seo.job_page(rec, {}, "", [rec])  # a missing description is ours to explain, not the employer's fault
+    assert "We do not have the description for this role yet" in bare and "has not published" not in bare
 
 
 def test_markdown_bullets_and_paragraphs():

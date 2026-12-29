@@ -143,3 +143,21 @@ def test_budget_defers_slow_boards_and_rotates_them(db):
     assert not any("beta" in c.url.host for c in web.calls)
     # next run starts with the board that has gone longest without a successful fetch
     assert [c.slug for c in run_order(db, [CO, other, gh])] == ["gamma", "beta", "acme"]
+
+
+def test_details_go_only_to_roles_the_site_publishes():
+    r = routes(4)
+    jobs = postings(4)
+    jobs[0]["title"], jobs[1]["title"] = "Account Executive", "Director, Accounting"
+    r[f"{API}/jobs"] = {"total": 4, "jobPostings": jobs}
+    web = FakeWeb(r)
+    raw = workday.fetch(web.client(), CO, now=NOW, detail_cap=2)
+    assert [bool(x["description"]) for x in raw] == [False, False, True, True]  # every job is still listed
+    assert len([c for c in web.calls if c.method == "GET" and "/job/" in c.url.path]) == 2
+
+
+def test_workday_hosts_are_paced_at_two_seconds():
+    client = FakeWeb({}).client()
+    assert client._interval(HOST) == 2.0
+    assert client._interval("boards-api.greenhouse.io") == 0.5
+    assert client._interval("myworkdayjobs.com.evil.example") == 0.5

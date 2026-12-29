@@ -10,9 +10,11 @@ POST https://{host}/wday/cxs/{tenant}/{site}/jobs  {"limit": 20, "offset": N, "a
 GET  https://{host}/wday/cxs/{tenant}/{site}{externalPath}
     -> {"jobPostingInfo": {"jobDescription" (HTML), "startDate", "location", "remoteType", "externalUrl"}}
 
-The list has no description or exact date, so each job without a stored description gets one detail
-call, at most DETAIL_CAP (30) per company per run, in list order; the rest are fetched on later runs. Until
-then a job keeps the list's relative date ("Posted 3 Days Ago"), counted back from the fetch time.
+The list has no description or exact date, so each job the site publishes (its title classifies as a
+technology role) and that has no stored description gets one detail call, at most DETAIL_CAP per company per
+run, in list order; the rest are fetched on later runs. Other jobs get none: their pages are never published.
+Requests are spaced by http.HOST_SUFFIX_MIN_INTERVAL, because Workday answers 429 at a faster pace. A job
+without a detail keeps the list's relative date ("Posted 3 Days Ago"), counted back from the fetch time.
 The apply URL is the job's page on the company's own career site: https://{host}/{site}{externalPath}.
 """
 
@@ -23,6 +25,7 @@ import re
 from datetime import UTC, datetime, timedelta
 
 from ingest.base import BoardNotFound, Company
+from ingest.classify import classify
 from ingest.http import PoliteClient
 from ingest.normalize import html_to_text
 
@@ -31,7 +34,7 @@ log = logging.getLogger(__name__)
 ATS = "workday"
 PAGE = 20  # Workday's maximum page size
 DEFAULT_MAX = 600
-DETAIL_CAP = 30
+DETAIL_CAP = 150
 POSTED = re.compile(r"posted\s+(today|yesterday|(\d+)\+?\s+days?\s+ago)", re.I)
 
 
@@ -82,7 +85,8 @@ def fetch(client: PoliteClient, company: Company, known: dict[str, str] | None =
         path = item["externalPath"]
         url = f"https://{host}/{site}{path}"
         info: dict = {}
-        if path not in known and details < detail_cap:
+        published = classify(item.get("title") or "").classification_status == "classified"
+        if published and path not in known and details < detail_cap:
             details += 1
             d = client.get(f"{api}{path}")
             if d.status_code == 200:

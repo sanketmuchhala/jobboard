@@ -381,6 +381,8 @@ def job_page(rec: dict, row: dict, description_md: str, siblings: list[dict], lo
     others = [s for s in siblings if s["canonical_id"] != rec["canonical_id"]][:RELATED]
     more = "".join(f'<li><a href="{job_path(o)}">{esc(o["title"])}</a>'
                    f'<span>{esc(o["location"] or "")}</span></li>' for o in others)
+    missing = (f'<p>We do not have the description for this role yet. '
+               f'Read the full posting on {company}&rsquo;s site.</p>')
     apply_btn = (f'<a class="btn-apply" href="{href}" rel="nofollow noopener" target="_blank">'
                  f'Apply on {company}&rsquo;s site <span aria-hidden="true">&nearr;</span></a>')
     body = f"""      <div class="jp-grid">
@@ -398,7 +400,7 @@ def job_page(rec: dict, row: dict, description_md: str, siblings: list[dict], lo
       </header>
         <article class="jp-main seo-description">
           <h2>About the role</h2>
-{desc_html or '<p>The employer has not published a description on its job board. See the apply link.</p>'}
+{desc_html or missing}
           <div class="jp-end">{apply_btn}<p>Applications go to {company}&rsquo;s own job board. We never ask you to
             sign up.</p></div>
         </article>

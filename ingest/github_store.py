@@ -15,12 +15,15 @@ from __future__ import annotations
 import base64
 import csv
 import io
+import logging
 import os
 import time
 from dataclasses import dataclass
 from pathlib import Path
 
 import httpx
+
+log = logging.getLogger(__name__)
 
 API = "https://api.github.com"
 UPLOADS = "https://uploads.github.com"
@@ -54,7 +57,7 @@ class GitHubStore:
         headers = {"User-Agent": UA, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
         if self.token:
             headers["Authorization"] = f"Bearer {self.token}"
-        self.http = client or httpx.Client(timeout=httpx.Timeout(30, read=300), follow_redirects=True)
+        self.http = client or httpx.Client(timeout=httpx.Timeout(30, read=300, write=120), follow_redirects=True)
         self.http.headers.update(headers)
         self._release_id: int | None = None
 
@@ -83,13 +86,30 @@ class GitHubStore:
         tmp.replace(dest)
         return dest
 
-    def upload(self, path: Path) -> None:
+    def upload(self, path: Path, attempts: int = 4) -> None:
+        """Upload a release asset, retrying network errors and 5xx: a whole collection run depends on it."""
         if self._release_id is None:
             self.assets()
-        with open(path, "rb") as f:
-            self._ok(self.http.post(f"{UPLOADS}/repos/{self.repo}/releases/{self._release_id}/assets",
-                                    params={"name": path.name}, content=f.read(),
-                                    headers={"Content-Type": "application/octet-stream"}))
+        content = path.read_bytes()
+        for attempt in range(attempts):
+            try:
+                if attempt:  # an interrupted upload can leave a partial asset that blocks its name
+                    for a in self.assets():
+                        if a.name == path.name:
+                            self._ok(self.http.delete(f"{API}/repos/{self.repo}/releases/assets/{a.id}"))
+                resp = self.http.post(f"{UPLOADS}/repos/{self.repo}/releases/{self._release_id}/assets",
+                                      params={"name": path.name}, content=content,
+                                      headers={"Content-Type": "application/octet-stream"})
+                if resp.status_code < 500 or attempt == attempts - 1:
+                    self._ok(resp)
+                    return
+                problem = f"HTTP {resp.status_code}"
+            except httpx.TransportError as exc:
+                if attempt == attempts - 1:
+                    raise
+                problem = type(exc).__name__
+            log.warning("upload of %s failed (%s); retrying", path.name, problem)
+            time.sleep(5 * 2 ** attempt)
 
     def prune(self, prefix: str, keep: int) -> list[str]:
         """Delete all but the newest `keep` assets with this prefix (only after a successful upload)."""

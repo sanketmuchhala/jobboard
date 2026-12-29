@@ -28,6 +28,8 @@ MAX_WAIT = 60.0
 # Per-host floors (seconds between requests). Lever's robots.txt asks Crawl-delay: 1; this keeps that spacing
 # when robots.txt is unreachable or the client was built with a shorter interval.
 HOST_MIN_INTERVAL = {"api.lever.co": 1.0, "api.eu.lever.co": 1.0}
+# The same floor for every host under a domain. Workday refuses (429) detail requests at 2 per second.
+HOST_SUFFIX_MIN_INTERVAL = {".myworkdayjobs.com": 2.0}
 RETRIES = 3
 
 
@@ -64,7 +66,8 @@ class PoliteClient:
     def _interval(self, host: str) -> float:
         rp = self._robots.get(host)
         delay = rp.crawl_delay(USER_AGENT) if rp else None
-        return max(self.min_interval, HOST_MIN_INTERVAL.get(host, 0.0), float(delay or 0))
+        shared = max((s for suffix, s in HOST_SUFFIX_MIN_INTERVAL.items() if host.endswith(suffix)), default=0.0)
+        return max(self.min_interval, HOST_MIN_INTERVAL.get(host, 0.0), shared, float(delay or 0))
 
     def _pace(self, host: str) -> None:
         last = self._last.get(host)

@@ -205,3 +205,43 @@ def test_railway_serves_a_stored_database_that_is_behind_the_code(tmp_path):
     loop.tick(0)
     served = DB(f"sqlite:///{serve}")
     assert pending_migrations(served) == [] and served.query("SELECT COUNT(*) FROM jobs") == [(10,)]
+
+
+def test_upload_retries_after_a_timeout_and_replaces_the_partial_asset(tmp_path, monkeypatch):
+    waits = []
+    monkeypatch.setattr("ingest.github_store.time.sleep", waits.append)
+    fake, f = FakeGitHub(), tmp_path / "main-20270102T0000Z.db.xz"
+    f.write_bytes(b"complete")
+    posts = []
+
+    def flaky(request):
+        if request.method == "POST":
+            posts.append(request)
+            if len(posts) == 1:
+                fake.add(f.name, b"part")
+                raise httpx.WriteTimeout("The write operation timed out", request=request)
+            if len(posts) == 2:
+                return httpx.Response(502)
+            assert f.name not in fake.assets
+        return fake.handler(request)
+
+    GitHubStore(REPO, "t", httpx.Client(transport=httpx.MockTransport(flaky))).upload(f)
+    assert fake.assets[f.name][1] == b"complete" and len(posts) == 3 and waits == [5, 10]
+
+
+def test_upload_gives_up_after_its_attempts_and_never_retries_a_refusal(tmp_path, monkeypatch):
+    monkeypatch.setattr("ingest.github_store.time.sleep", lambda s: None)
+    f = tmp_path / "main-20270102T0000Z.db.xz"
+    f.write_bytes(b"x")
+    for status, tries in ((503, 4), (403, 1)):
+        fake, posts = FakeGitHub(), []
+
+        def refuse(request, fake=fake, posts=posts, status=status):
+            if request.method == "POST":
+                posts.append(1)
+                return httpx.Response(status)
+            return fake.handler(request)
+
+        with pytest.raises(RuntimeError):
+            GitHubStore(REPO, "t", httpx.Client(transport=httpx.MockTransport(refuse))).upload(f)
+        assert len(posts) == tries
