@@ -156,9 +156,10 @@ def test_details_go_only_to_roles_the_site_publishes():
     assert len([c for c in web.calls if c.method == "GET" and "/job/" in c.url.path]) == 2
 
 
-def test_workday_hosts_are_paced_at_three_seconds():
+def test_workday_hosts_have_their_own_pace():
     client = FakeWeb({}).client()
-    assert client._interval(HOST) == 3.0
+    assert client._interval(HOST) == client._interval("beta.wd1.myworkdayjobs.com") == 10.0
+    assert client._interval("beta.wd12.myworkdayjobs.com") == 3.0
     assert client._interval("boards-api.greenhouse.io") == 0.5
     assert client._interval("myworkdayjobs.com.evil.example") == 0.5
 
@@ -172,4 +173,32 @@ def test_a_refused_burst_is_waited_out_and_details_continue():
     client.sleep = waits.append
     raw = workday.fetch(client, CO, now=NOW)
     assert all(x["description"] for x in raw)
-    assert [w for w in waits if w > 3] == [15.0, 30.0]
+    assert [w for w in waits if w > 10] == [15.0, 30.0]
+
+
+def test_wd1_and_wd5_companies_share_one_pace():
+    waits = []
+    client = FakeWeb({}).client(clock=lambda: 0.0)
+    client.sleep = waits.append
+    client._pace(HOST)
+    client._pace("beta.wd1.myworkdayjobs.com")  # another company, same group: waits
+    client._pace("beta.wd12.myworkdayjobs.com")  # not in the group: goes at once
+    assert waits == [10.0]
+
+
+def test_list_refused_part_way_keeps_what_was_read_and_closes_nothing(db):
+    r = routes(45)
+    ingest(db, FakeWeb(r).client(), [CO], now=lambda: NOW)
+    db.execute("UPDATE jobs SET description = ''")
+    search = r[f"{API}/jobs"]
+    r[f"{API}/jobs"] = lambda q: httpx.Response(429) if json.loads(q.content)["offset"] else search(q)
+    for hours in (8, 16, 24, 32):  # never "confirmed" as a real drop, however often it repeats
+        report = ingest(db, FakeWeb(r).client(), [CO], now=lambda h=hours: NOW + timedelta(hours=h))
+        assert report.closed == 0 and report.held_open == ["workday/acme"]
+    assert db.query("SELECT COUNT(*), SUM(description <> '') FROM jobs WHERE status = 'active'") == [(45, 20)]
+
+
+def test_no_new_details_once_the_board_has_taken_too_long():
+    ticks = iter(range(0, 1_000_000, 200))  # every look at the clock is 200 s later
+    raw = workday.fetch(FakeWeb(routes(15)).client(clock=lambda: next(ticks)), CO, now=NOW)
+    assert len(raw) == 15 and 0 < sum(1 for x in raw if x["description"]) < 15

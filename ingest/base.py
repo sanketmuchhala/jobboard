@@ -18,6 +18,11 @@ class UpstreamGlitch(ValueError):
     Treated like a failed fetch: the board's jobs are carried forward, none are closed."""
 
 
+class PartialBoard(list):
+    """Jobs from a board whose list was cut short (rate limit). They are stored, but none of the board's other
+    jobs may be closed: not being in this list says nothing about them."""
+
+
 @dataclass(frozen=True)
 class Company:
     ats: str

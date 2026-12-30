@@ -12,9 +12,12 @@ GET  https://{host}/wday/cxs/{tenant}/{site}{externalPath}
 
 The list has no description or exact date, so each job the site publishes (its title classifies as a
 technology role) and that has no stored description gets one detail call, at most DETAIL_CAP per company per
-run, in list order; the rest are fetched on later runs. Other jobs get none: their pages are never published.
-Requests are spaced by http.HOST_SUFFIX_MIN_INTERVAL, because Workday answers 429 at a faster pace. A job
-without a detail keeps the list's relative date ("Posted 3 Days Ago"), counted back from the fetch time.
+run and none after BOARD_SECONDS, in list order; the rest are fetched on later runs. A list refused part-way
+is returned as a PartialBoard: what was read is stored, with details, and nothing is closed.
+Other jobs get no detail call: their pages are never published.
+Requests are spaced by http.SHARED_PACE and http.HOST_SUFFIX_MIN_INTERVAL, because Workday answers 429 at a
+faster pace. A job without a detail keeps the list's relative date ("Posted 3 Days Ago"), counted
+back from the fetch time.
 The apply URL is the job's page on the company's own career site: https://{host}/{site}{externalPath}.
 """
 
@@ -24,7 +27,7 @@ import logging
 import re
 from datetime import UTC, datetime, timedelta
 
-from ingest.base import BoardNotFound, Company
+from ingest.base import BoardNotFound, Company, PartialBoard
 from ingest.classify import classify
 from ingest.http import PoliteClient
 from ingest.normalize import html_to_text
@@ -34,7 +37,8 @@ log = logging.getLogger(__name__)
 ATS = "workday"
 PAGE = 20  # Workday's maximum page size
 DEFAULT_MAX = 600
-DETAIL_CAP = 150
+DETAIL_CAP = 100
+BOARD_SECONDS = 1800  # start no more detail calls for a company after this long, so one slow site cannot use up the run
 POSTED = re.compile(r"posted\s+(today|yesterday|(\d+)\+?\s+days?\s+ago)", re.I)
 
 
@@ -65,12 +69,17 @@ def fetch(client: PoliteClient, company: Company, known: dict[str, str] | None =
     api = f"https://{host}/wday/cxs/{company.slug}/{site}"
     cap = company.max_jobs or DEFAULT_MAX
     items: list[dict] = []
-    total = None
+    total, partial, started = None, False, client.clock()
     while len(items) < cap:
         resp = client.post(f"{api}/jobs", json={"appliedFacets": {}, "limit": PAGE, "offset": len(items),
                                                 "searchText": ""})
         if resp.status_code in (404, 422) and not items:
             raise BoardNotFound(f"workday site {company.slug}/{site} not found")
+        if resp.status_code == 429 and items:  # still refused after the client's backoff: keep what was read
+            log.warning("workday/%s: list rate-limited after %d jobs; storing those, closing none",
+                        company.slug, len(items))
+            partial = True
+            break
         resp.raise_for_status()
         data = resp.json()
         if total is None:
@@ -80,13 +89,14 @@ def fetch(client: PoliteClient, company: Company, known: dict[str, str] | None =
         if not batch or len(items) >= total:
             break
     fetched = now or datetime.now(UTC)
-    out, details = [], 0
+    out, details = PartialBoard() if partial else [], 0
     for item in items[:cap]:
         path = item["externalPath"]
         url = f"https://{host}/{site}{path}"
         info: dict = {}
         published = classify(item.get("title") or "").classification_status == "classified"
-        if published and path not in known and details < detail_cap:
+        if (published and path not in known and details < detail_cap
+                and client.clock() - started < BOARD_SECONDS):
             details += 1
             d = client.get(f"{api}{path}")
             if d.status_code == 200:

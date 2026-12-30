@@ -19,7 +19,7 @@ import httpx
 
 from db import store
 from ingest import state as collection_state
-from ingest.base import BoardNotFound, Company, NotModified
+from ingest.base import BoardNotFound, Company, NotModified, PartialBoard
 from ingest.config import DEFAULT_PATH, load_companies
 from ingest.dedupe import dedupe
 from ingest.http import PoliteClient, RobotsDisallowed
@@ -142,9 +142,10 @@ def ingest(db: store.DB, client: PoliteClient, companies: list[Company],
         ((active_before,),) = db.query(
             "SELECT COUNT(DISTINCT j.id) FROM jobs j JOIN job_postings p ON p.job_id = j.id "
             "WHERE j.status = 'active' AND p.ats = ? AND p.company_slug = ?", (company.ats, company.slug))
-        guard = close_guard(active_before, len(raw))
+        partial = isinstance(raw, PartialBoard)
+        guard = "partial" if partial else close_guard(active_before, len(raw))
         confirmed = None
-        if guard:
+        if guard and not partial:
             recent = [o for (o,) in db.query(
                 "SELECT outcome FROM ingest_log WHERE ats = ? AND company_slug = ? ORDER BY run_at DESC LIMIT ?",
                 (company.ats, company.slug, CONFIRM_RUNS - 1))]

@@ -33,6 +33,10 @@ HOST_MIN_INTERVAL = {"api.lever.co": 1.0, "api.eu.lever.co": 1.0}
 # Workday allows a burst, then answers 429 for longer than 1 + 2 + 4 s: go slower and wait it out.
 HOST_SUFFIX_MIN_INTERVAL = {".myworkdayjobs.com": 3.0}
 HOST_SUFFIX_BACKOFF = {".myworkdayjobs.com": 15.0}
+# Hosts that answer as if they count our requests together: one spacing for the whole group, whichever company
+# is asked. On 2026-12-30, at 3 s, Workday's wd1 and wd5 sites refused about every tenth request and often the
+# first one to a new company; wd12 refused none.
+SHARED_PACE = {".wd1.myworkdayjobs.com": ("workday-wd1-wd5", 10.0), ".wd5.myworkdayjobs.com": ("workday-wd1-wd5", 10.0)}
 RETRIES = 3
 
 
@@ -70,16 +74,17 @@ class PoliteClient:
         rp = self._robots.get(host)
         delay = rp.crawl_delay(USER_AGENT) if rp else None
         shared = _by_suffix(HOST_SUFFIX_MIN_INTERVAL, host, 0.0)
-        return max(self.min_interval, HOST_MIN_INTERVAL.get(host, 0.0), shared, float(delay or 0))
+        return max(self.min_interval, HOST_MIN_INTERVAL.get(host, 0.0), shared, _pace_group(host)[1], float(delay or 0))
 
     def _pace(self, host: str) -> None:
-        last = self._last.get(host)
+        group = _pace_group(host)[0]
+        last = self._last.get(group)
         if last is not None:
             interval = self._interval(host)
             wait = interval * (1 + self.jitter * self.rand()) - (self.clock() - last)
             if wait > 0:
                 self.sleep(wait)
-        self._last[host] = self.clock()
+        self._last[group] = self.clock()
 
     # ----- robots.txt -----
     def allowed(self, url: str) -> bool:
@@ -176,6 +181,11 @@ def cache_key(url: str, params: dict | None = None) -> str:
 
 def _by_suffix(table: dict[str, float], host: str, default: float) -> float:
     return max((v for suffix, v in table.items() if host.endswith(suffix)), default=default)
+
+
+def _pace_group(host: str) -> tuple[str, float]:
+    """(name of the group whose requests are spaced together, its floor in seconds); a host alone by default."""
+    return next((group for suffix, group in SHARED_PACE.items() if host.endswith(suffix)), (host, 0.0))
 
 
 def _retry_after(resp: httpx.Response) -> float | None:

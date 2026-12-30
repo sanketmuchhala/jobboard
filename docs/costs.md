@@ -44,7 +44,7 @@ repository variable and the board runs on the snapshot alone, with no server at 
 2. **Use standard runners only** (`ubuntu-slim`, `ubuntu-latest`). Larger runners are billed even for
    public repositories.
 3. **Keep runs well under GitHub's 6-hour job limit.** The collector stops starting new boards after 2 hours
-   (`INGEST_BUDGET_SECONDS`) and the job is cut off at 3; skipped boards come first on the next run.
+   (`INGEST_BUDGET_SECONDS`) and the job is cut off at 4; skipped boards come first on the next run.
 4. **Never commit databases or exports to git.** Every commit would keep a full copy in the history forever,
    and the repository should stay under 1 GB. Data goes to the release; `data/` and `public/` are ignored.
 5. **Keep the published site small.** The snapshot is ~6 MB for 17,000 jobs; Pages allows 1 GB.
